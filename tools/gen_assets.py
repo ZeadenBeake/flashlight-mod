@@ -119,6 +119,58 @@ def make_flare_textures(tex_dir):
     tint.save(os.path.join(tex_dir, "flare_tint.png"))
 
 
+def dye_colors():
+    """(name, rgb) pairs from FlareColors.java, in declaration order."""
+    import re
+    src = open(os.path.join(ROOT, "..", "..", "..", "java", "dev", "flashlight", "FlareColors.java")).read()
+    return [(n.lower(), int(h, 16)) for n, h in re.findall(r"DyeColor\.([A-Z_]+),\s*0x([0-9A-Fa-f]{6})", src)]
+
+
+def make_flarrow_item_textures(tex_dir):
+    """16x16 arrow item: layer 0 is the shaft + fletching, layer 1 (white, tinted) is the flare head at the tip."""
+    shaft = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    tint = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for i in range(2, 11):
+        shaft.putpixel((i, 15 - i), (140, 104, 62, 255))
+    for i in range(2, 10):
+        shaft.putpixel((i + 1, 15 - i), (104, 76, 44, 255))
+    for (x, y) in ((0, 15), (1, 15), (0, 14), (1, 14), (2, 13), (1, 13), (2, 15), (0, 13), (3, 14)):  # fletching
+        shaft.putpixel((x, y), (214, 214, 220, 255))
+    for (x, y, v) in ((11, 4, 255), (12, 3, 255), (12, 4, 240), (11, 3, 235), (13, 2, 255), (12, 2, 235), (13, 3, 240),
+                      (14, 1, 220), (14, 2, 200), (13, 1, 190), (15, 0, 160), (10, 5, 235), (11, 5, 220)):
+        tint.putpixel((x, y), (v, v, v, 255))
+    shaft.save(os.path.join(tex_dir, "flarrow.png"))
+    tint.save(os.path.join(tex_dir, "flarrow_tint.png"))
+
+
+def make_flarrow_entity_textures(ent_dir):
+    """32x32 textures laid out for vanilla's ArrowRenderer: the shaft quads sample u 0-16 / v 0-5, tail plates u 0-5 / v 5-10.
+    One texture per dye (plus undyed), because the arrow renderer has no tinting."""
+    names = [("undyed", 0xFFD9A8)] + dye_colors()
+    os.makedirs(ent_dir, exist_ok=True)
+    for name, rgb in names:
+        img = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+        head = ((rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255)
+        glow = tuple(min(255, c + 70) for c in head)
+        # shaft side: 16x5. fletching on the left (u 0-3), wood in the middle, flare head on the right (u 11-15).
+        for u in range(16):
+            for v in range(5):
+                if u < 4:
+                    col = (214, 214, 220) if (u + v) % 2 == 0 else (178, 178, 188)
+                elif u < 11:
+                    col = (140, 104, 62) if 1 <= v <= 3 else (104, 76, 44)
+                else:
+                    col = glow if 1 <= v <= 3 else head
+                if v in (0, 4) and u >= 4 and u < 11:
+                    col = (104, 76, 44)
+                img.putpixel((u, v), col + (255,))
+        # tail plates: 5x5 at (0,5)
+        for u in range(5):
+            for v in range(5, 10):
+                img.putpixel((u, v), (214, 214, 220, 255) if (u + v) % 2 == 0 else (178, 178, 188, 255))
+        img.save(os.path.join(ent_dir, f"flarrow_{name}.png"))
+
+
 def main():
     tex_dir = os.path.join(ROOT, "textures", "item")
     mdl_dir = os.path.join(ROOT, "models", "item")
@@ -133,6 +185,11 @@ def main():
                  {**base, "casing": (38, 120, 70), "lens": (70, 100, 112), "band": (225, 175, 35), "button": (200, 40, 40)}, 2)
 
     make_flare_textures(tex_dir)
+    make_flarrow_item_textures(tex_dir)
+    make_flarrow_entity_textures(os.path.join(ROOT, "textures", "entity", "flarrow"))
+    write(os.path.join(mdl_dir, "flarrow.json"),
+          {"parent": "minecraft:item/generated",
+           "textures": {"layer0": f"{MODID}:item/flarrow", "layer1": f"{MODID}:item/flarrow_tint"}})
     write(os.path.join(mdl_dir, "flare.json"),
           {"parent": "minecraft:item/generated",
            "textures": {"layer0": f"{MODID}:item/flare", "layer1": f"{MODID}:item/flare_tint"}})

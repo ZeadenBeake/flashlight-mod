@@ -1,0 +1,44 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "group": "flashlight:flarrow_recolor",
+  "ingredients": [
+    {
+      "item": "flashlight:flarrow"
+    },
+    {
+      "item": "flashlight:flarrow"
+    },
+    {
+      "item": "flashlight:flarrow"
+    },
+    {
+      "item": "flashlight:flarrow"
+    },
+    {
+      "item": "flashlight:flarrow"
+    },
+    {
+      "item": "flashlight:flarrow"
+    },
+    {
+      "item": "flashlight:flarrow"
+    },
+    {
+      "item": "flashlight:flarrow"
+    },
+    {
+      "tag": "c:dyes/pink"
+    }
+  ],
+  "result": {
+    "id": "flashlight:flarrow",
+    "count": 8,
+    "components": {
+      "minecraft:dyed_color": {
+        "rgb": 16745140,
+        "show_in_tooltip": false
+      }
+    }
+  }
+}

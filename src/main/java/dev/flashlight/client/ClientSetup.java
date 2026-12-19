@@ -30,6 +30,7 @@ public final class ClientSetup {
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         // The thrown flare is drawn as its own item sprite, fullbright so the glowing head isn't shaded.
         event.registerEntityRenderer(ModEntities.FLARE.get(), ctx -> new ThrownItemRenderer<>(ctx, 0.75f, true));
+        event.registerEntityRenderer(ModEntities.FLARROW.get(), FlarrowRenderer::new);
     }
 
     @SubscribeEvent
@@ -38,7 +39,7 @@ public final class ClientSetup {
         event.register((stack, tintIndex) -> tintIndex == 1
                         ? 0xFF000000 | DyedItemColor.getOrDefault(stack, FlareColors.UNDYED_TINT)
                         : 0xFFFFFFFF,
-                ModItems.FLARE.get());
+                ModItems.FLARE.get(), ModItems.FLARROW.get());
     }
 
     private ClientSetup() {

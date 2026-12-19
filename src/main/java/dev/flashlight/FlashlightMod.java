@@ -22,10 +22,11 @@ public final class FlashlightMod {
         ModItems.ITEMS.register(modBus);
         ModItems.TABS.register(modBus);
         ModEntities.ENTITIES.register(modBus);
+        ModRecipes.SERIALIZERS.register(modBus);
 
         modBus.addListener(this::registerCapabilities);
         modBus.addListener((FMLCommonSetupEvent e) ->
-                e.enqueueWork(() -> DispenserBlock.registerProjectileBehavior(ModItems.FLARE.get())));
+                e.enqueueWork(() -> { DispenserBlock.registerProjectileBehavior(ModItems.FLARE.get()); DispenserBlock.registerProjectileBehavior(ModItems.FLARROW.get()); }));
 
         // Gameplay values live in the SERVER config so they are synced to clients (tooltips, bars, beam on/off).
         container.registerConfig(ModConfig.Type.SERVER, FlashlightConfig.SERVER_SPEC);

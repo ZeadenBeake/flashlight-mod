@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "flashlight:item/flarrow",
+    "layer1": "flashlight:item/flarrow_tint"
+  }
+}

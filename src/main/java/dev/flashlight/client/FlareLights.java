@@ -2,7 +2,7 @@ package dev.flashlight.client;
 
 import dev.flashlight.FlashlightConfig;
 import dev.flashlight.FlashlightMod;
-import dev.flashlight.entity.FlareEntity;
+import dev.flashlight.entity.FlareBurn;
 import foundry.veil.api.client.render.VeilRenderSystem;
 import foundry.veil.api.client.render.light.data.PointLightData;
 import foundry.veil.api.client.render.light.renderer.LightRenderHandle;
@@ -24,7 +24,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** One Veil point light per burning flare (nearest first, capped by config), tracking the flare every frame. */
+/** One Veil point light per burning flare or flarrow (nearest first, capped by config), tracking the flare every frame. */
 @EventBusSubscriber(modid = FlashlightMod.MOD_ID, value = Dist.CLIENT)
 public final class FlareLights {
     private static final double MAX_DISTANCE_SQ = 128.0 * 128.0;
@@ -44,11 +44,10 @@ public final class FlareLights {
         float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         Vec3 cameraPos = event.getCamera().getPosition();
 
-        List<FlareEntity> flares = new ArrayList<>();
+        List<Entity> flares = new ArrayList<>();
         for (Entity entity : level.entitiesForRendering()) {
-            if (entity instanceof FlareEntity flare && !flare.isRemoved()
-                    && flare.distanceToSqr(cameraPos) < MAX_DISTANCE_SQ) {
-                flares.add(flare);
+            if (entity instanceof FlareBurn && !entity.isRemoved() && entity.distanceToSqr(cameraPos) < MAX_DISTANCE_SQ) {
+                flares.add(entity);
             }
         }
         flares.sort((a, b) -> Double.compare(a.distanceToSqr(cameraPos), b.distanceToSqr(cameraPos)));
@@ -59,11 +58,12 @@ public final class FlareLights {
         int max = FlashlightConfig.flareMaxLights();
 
         Set<Integer> live = new HashSet<>();
-        for (FlareEntity flare : flares) {
+        for (Entity flare : flares) {
+            FlareBurn burn = (FlareBurn) flare;
             if (live.size() >= max) {
                 break;
             }
-            float brightness = FlareEntity.brightnessAt(flare.getAgeTicks(partialTick), sputter, flare.getId());
+            float brightness = FlareBurn.brightnessAt(burn.getAgeTicks(partialTick), sputter, flare.getId());
             if (brightness <= 0.001f) {
                 continue; // dead, or in a sputter dropout: no light this frame
             }
@@ -72,10 +72,10 @@ public final class FlareLights {
                 handle = VeilRenderSystem.renderer().getLightRenderer().addLight(new PointLightData());
                 LIGHTS.put(flare.getId(), handle);
             }
-            float[] color = flare.getLightColor();
-            Vec3 pos = flare.getPosition(partialTick);
+            float[] color = burn.getLightColor();
+            Vec3 pos = flare.getPosition(partialTick).add(burn.getLightOffset(partialTick));
             handle.getLightData()
-                    .setPosition(pos.x, pos.y + 0.15, pos.z)
+                    .setPosition(pos.x, pos.y, pos.z)
                     .setColor(color[0], color[1], color[2])
                     .setBrightness(brightnessScale * brightness)
                     .setRadius(radius * (0.6f + 0.4f * brightness)) // the pool of light shrinks a little as it fades

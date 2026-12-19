@@ -1,6 +1,7 @@
 package dev.flashlight;
 
 import dev.flashlight.entity.FlareEntity;
+import dev.flashlight.entity.FlarrowEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -18,6 +19,14 @@ public final class ModEntities {
                     .clientTrackingRange(8)
                     .updateInterval(2)      // it bounces around, so sync it more often than the default for projectiles
                     .build("flare"));
+
+    public static final Supplier<EntityType<FlarrowEntity>> FLARROW = ENTITIES.register("flarrow",
+            () -> EntityType.Builder.<FlarrowEntity>of(FlarrowEntity::new, MobCategory.MISC)
+                    .sized(0.5f, 0.5f)
+                    .eyeHeight(0.13f)
+                    .clientTrackingRange(4)
+                    .updateInterval(20)
+                    .build("flarrow"));
 
     private ModEntities() {
     }

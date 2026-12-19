@@ -21,6 +21,18 @@ light blocks are involved, so it's a real directional cone that follows your han
 - Energy bar on the item, tooltip with charge and battery info.
 - Creative players don't consume power.
 
+### Flarrows
+
+A flare on an arrow. Fire it from **any bow or crossbow** (it's in the `minecraft:arrows` tag, so modded bows work
+too, and dispensers can shoot it). Unlike thrown flares it **sticks**: in blocks, and in the entities it hits, riding
+along with them. It deals a fixed 1 point of damage (draw strength, Power and the like don't matter), burns on the same
+one-minute timeline with the same light, colors and sputter as a flare, and can't be picked up.
+
+- **Craft** 8 at a time like flares, with an arrow in place of the stick: gunpowder + paper + arrow (+ a dye).
+- **Or** put 1 arrow and 8 flares in the grid for 8 flarrows. If the 8 flares are all one color the flarrows keep it;
+  mixed colors give undyed flarrows. (This recipe is code-defined, so recipe viewers like JEI may not list it.)
+- **Recolor** like flares: 8 flarrows + one dye = 8 flarrows in that color.
+
 ### Flares
 
 Disposable throwable lights, and a Veil point light that follows each one.
@@ -40,6 +52,7 @@ Disposable throwable lights, and a Veil point light that follows each one.
 | Item | Pattern |
 |------|---------|
 | Flashlight | glass pane / iron, redstone, iron / iron (`" G "`, `"IRI"`, `" I "`) |
+| Flarrows | gunpowder + paper + arrow: 8 (+ dye for dyed); 1 arrow + 8 flares: 8; 8 flarrows + dye: recolor |
 | Flares | gunpowder + paper + stick: 8 flares; add a dye for 8 dyed flares; 8 flares + dye: recolor |
 | Disposable Flashlight Battery | copper ingot on top, then two rows of iron, redstone, iron (crafted fully charged) |
 

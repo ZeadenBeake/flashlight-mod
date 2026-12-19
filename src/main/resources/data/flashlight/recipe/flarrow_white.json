@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "group": "flashlight:flarrow",
+  "ingredients": [
+    {
+      "item": "minecraft:gunpowder"
+    },
+    {
+      "item": "minecraft:paper"
+    },
+    {
+      "item": "minecraft:arrow"
+    },
+    {
+      "tag": "c:dyes/white"
+    }
+  ],
+  "result": {
+    "id": "flashlight:flarrow",
+    "count": 8,
+    "components": {
+      "minecraft:dyed_color": {
+        "rgb": 15398143,
+        "show_in_tooltip": false
+      }
+    }
+  }
+}

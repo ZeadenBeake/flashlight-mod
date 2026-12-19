@@ -3,6 +3,7 @@ package dev.flashlight;
 import dev.flashlight.energy.FlashlightEnergy;
 import dev.flashlight.item.BatteryItem;
 import dev.flashlight.item.FlareItem;
+import dev.flashlight.item.FlarrowItem;
 import dev.flashlight.item.FlashlightItem;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
@@ -30,6 +31,9 @@ public final class ModItems {
     public static final DeferredItem<FlareItem> FLARE =
             ITEMS.registerItem("flare", FlareItem::new, new Item.Properties());
 
+    public static final DeferredItem<FlarrowItem> FLARROW =
+            ITEMS.registerItem("flarrow", FlarrowItem::new, new Item.Properties());
+
     public static final Supplier<CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.flashlight"))
             .icon(ModItems::chargedFlashlight)
@@ -41,6 +45,10 @@ public final class ModItems {
                 for (DyeColor dye : DyeColor.values()) {
                     output.accept(dyedFlare(dye));
                 }
+                output.accept(FLARROW.get());
+                for (DyeColor dye : DyeColor.values()) {
+                    output.accept(dyed(FLARROW.get(), dye));
+                }
             })
             .build());
 
@@ -51,7 +59,11 @@ public final class ModItems {
     }
 
     public static ItemStack dyedFlare(DyeColor dye) {
-        ItemStack stack = new ItemStack(FLARE.get());
+        return dyed(FLARE.get(), dye);
+    }
+
+    private static ItemStack dyed(Item item, DyeColor dye) {
+        ItemStack stack = new ItemStack(item);
         stack.set(DataComponents.DYED_COLOR, new DyedItemColor(FlareColors.RGB.get(dye), false));
         return stack;
     }
