@@ -1,0 +1,44 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "group": "flashlight:flare_recolor",
+  "ingredients": [
+    {
+      "item": "flashlight:flare"
+    },
+    {
+      "item": "flashlight:flare"
+    },
+    {
+      "item": "flashlight:flare"
+    },
+    {
+      "item": "flashlight:flare"
+    },
+    {
+      "item": "flashlight:flare"
+    },
+    {
+      "item": "flashlight:flare"
+    },
+    {
+      "item": "flashlight:flare"
+    },
+    {
+      "item": "flashlight:flare"
+    },
+    {
+      "tag": "c:dyes/orange"
+    }
+  ],
+  "result": {
+    "id": "flashlight:flare",
+    "count": 8,
+    "components": {
+      "minecraft:dyed_color": {
+        "rgb": 16747550,
+        "show_in_tooltip": false
+      }
+    }
+  }
+}

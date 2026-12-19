@@ -27,8 +27,9 @@ Disposable throwable lights, and a Veil point light that follows each one.
 
 - **Throw** with right-click (dispensers can fire them too). They bounce, roll and fall off edges rather than sticking,
   can't be picked back up, and deal **1 point of damage** to the first entity they hit.
-- **Craft** gunpowder + paper (+ optionally one dye) for **8** flares. An undyed flare is a warm white; any vanilla dye
-  tints both the item and the light (black gives a blacklight violet).
+- **Craft** 8 at a time: gunpowder + paper + a stick for undyed (warm white) flares, adding **a dye** for dyed ones. Any vanilla dye tints both the item and the light (black gives a blacklight violet). To **recolor**,
+  put 8 flares of any colors plus one dye in the grid to get 8 flares in that dye's color. (The stick keeps the undyed
+  recipe from clashing with vanilla's firework rocket recipes, which also use gunpowder + paper.)
 - **Lifetime: exactly one minute.** Full brightness for 45 s, dimming to half over the next 12 s, then a 3 s sputter
   as it dies. If flashing lights bother you, set `sputter = false` in the client config for a smooth, flicker-free fade
   (half brightness, then a one second fade to nothing) instead.
@@ -39,7 +40,7 @@ Disposable throwable lights, and a Veil point light that follows each one.
 | Item | Pattern |
 |------|---------|
 | Flashlight | glass pane / iron, redstone, iron / iron (`" G "`, `"IRI"`, `" I "`) |
-| Flares | gunpowder + paper (+ a dye): 8 flares (see the note on the vanilla firework rocket recipe) |
+| Flares | gunpowder + paper + stick: 8 flares; add a dye for 8 dyed flares; 8 flares + dye: recolor |
 | Disposable Flashlight Battery | copper ingot on top, then two rows of iron, redstone, iron (crafted fully charged) |
 
 ## Requirements
