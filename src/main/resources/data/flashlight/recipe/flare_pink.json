@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "group": "flashlight:flare",
+  "ingredients": [
+    {
+      "item": "minecraft:gunpowder"
+    },
+    {
+      "item": "minecraft:paper"
+    },
+    {
+      "tag": "c:dyes/pink"
+    }
+  ],
+  "result": {
+    "id": "flashlight:flare",
+    "count": 8,
+    "components": {
+      "minecraft:dyed_color": {
+        "rgb": 16745140,
+        "show_in_tooltip": false
+      }
+    }
+  }
+}

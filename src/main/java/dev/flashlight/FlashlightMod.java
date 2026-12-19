@@ -8,6 +8,8 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.minecraft.world.level.block.DispenserBlock;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 
@@ -19,8 +21,11 @@ public final class FlashlightMod {
         ModComponents.REGISTER.register(modBus);
         ModItems.ITEMS.register(modBus);
         ModItems.TABS.register(modBus);
+        ModEntities.ENTITIES.register(modBus);
 
         modBus.addListener(this::registerCapabilities);
+        modBus.addListener((FMLCommonSetupEvent e) ->
+                e.enqueueWork(() -> DispenserBlock.registerProjectileBehavior(ModItems.FLARE.get())));
 
         // Gameplay values live in the SERVER config so they are synced to clients (tooltips, bars, beam on/off).
         container.registerConfig(ModConfig.Type.SERVER, FlashlightConfig.SERVER_SPEC);

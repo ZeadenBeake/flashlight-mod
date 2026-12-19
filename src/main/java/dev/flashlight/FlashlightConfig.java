@@ -18,6 +18,11 @@ public final class FlashlightConfig {
     private static final ModConfigSpec.BooleanValue BEAM_SHADOWS;
     private static final ModConfigSpec.DoubleValue BEAM_FOG;
 
+    private static final ModConfigSpec.DoubleValue FLARE_RADIUS;
+    private static final ModConfigSpec.DoubleValue FLARE_BRIGHTNESS;
+    private static final ModConfigSpec.BooleanValue FLARE_SPUTTER;
+    private static final ModConfigSpec.IntValue FLARE_MAX_LIGHTS;
+
     static {
         ModConfigSpec.Builder server = new ModConfigSpec.Builder();
         server.push("energy");
@@ -46,6 +51,19 @@ public final class FlashlightConfig {
                 .define("blockShadows", true);
         BEAM_FOG = client.comment("Strength of the visible beam in the air (Veil in-scattering). 0 disables it.")
                 .defineInRange("beamVisibility", 0.0, 0.0, 5.0);
+        client.pop();
+        client.push("flare");
+        FLARE_RADIUS = client.comment("How far a flare's light reaches at full brightness, in blocks.")
+                .defineInRange("radius", 16.0, 2.0, 64.0);
+        FLARE_BRIGHTNESS = client.comment("Brightness multiplier of flare light.")
+                .defineInRange("brightness", 2.0, 0.1, 10.0);
+        FLARE_SPUTTER = client.comment(
+                        "In its last 3 seconds a flare sputters: it flickers on and off (up to ~7 times a second) while dying.",
+                        "Set this to false to replace that with a smooth, flicker-free fade: half brightness for 2 seconds,",
+                        "then a one second fade to nothing. Recommended if you are sensitive to flashing lights.")
+                .define("sputter", true);
+        FLARE_MAX_LIGHTS = client.comment("Most flare lights drawn at once (nearest first); keeps flare spam cheap.")
+                .defineInRange("maxLights", 32, 1, 256);
         client.pop();
         CLIENT_SPEC = client.build();
     }
@@ -89,6 +107,22 @@ public final class FlashlightConfig {
 
     public static float beamVisibility() {
         return CLIENT_SPEC.isLoaded() ? BEAM_FOG.get().floatValue() : 0f;
+    }
+
+    public static float flareRadius() {
+        return CLIENT_SPEC.isLoaded() ? FLARE_RADIUS.get().floatValue() : 16f;
+    }
+
+    public static float flareBrightness() {
+        return CLIENT_SPEC.isLoaded() ? FLARE_BRIGHTNESS.get().floatValue() : 2f;
+    }
+
+    public static boolean flareSputter() {
+        return !CLIENT_SPEC.isLoaded() || FLARE_SPUTTER.get();
+    }
+
+    public static int flareMaxLights() {
+        return CLIENT_SPEC.isLoaded() ? FLARE_MAX_LIGHTS.get() : 32;
     }
 
     private FlashlightConfig() {

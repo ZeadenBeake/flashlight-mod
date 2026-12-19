@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "flashlight:item/flare",
+    "layer1": "flashlight:item/flare_tint"
+  }
+}

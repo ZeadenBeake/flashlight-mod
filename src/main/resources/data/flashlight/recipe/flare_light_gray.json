@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "group": "flashlight:flare",
+  "ingredients": [
+    {
+      "item": "minecraft:gunpowder"
+    },
+    {
+      "item": "minecraft:paper"
+    },
+    {
+      "tag": "c:dyes/light_gray"
+    }
+  ],
+  "result": {
+    "id": "flashlight:flare",
+    "count": 8,
+    "components": {
+      "minecraft:dyed_color": {
+        "rgb": 13817820,
+        "show_in_tooltip": false
+      }
+    }
+  }
+}

@@ -98,6 +98,27 @@ BATTERY_ELEMENTS = [
 ]
 
 
+def make_flare_textures(tex_dir):
+    """16x16 flare, diagonal. Layer 0 is the untinted paper tube; layer 1 is white and gets tinted by the dye."""
+    tube = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    tint = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    # tube runs from (3,12) up-right to (10,5); 3px wide diagonal band
+    for i in range(0, 8):
+        x, y = 3 + i, 12 - i
+        for dx, dy, col in ((0, 0, (88, 90, 98)), (1, 0, (66, 68, 76)), (0, 1, (66, 68, 76)), (-1, 0, (112, 114, 122)), (0, -1, (112, 114, 122))):
+            tube.putpixel((x + dx, y + dy), col + (255,))
+    for (x, y) in ((2, 13), (3, 13), (2, 12), (1, 14), (2, 14), (3, 14), (1, 13)):  # dark end cap + fuse
+        tube.putpixel((x, y), (40, 40, 46, 255))
+    # tinted band around the middle of the tube and the glowing head at the far end
+    for (x, y, v) in ((6, 9, 255), (7, 8, 255), (5, 9, 235), (6, 10, 235), (7, 9, 235), (6, 8, 235)):
+        tint.putpixel((x, y), (v, v, v, 255))
+    for (x, y, v) in ((10, 5, 255), (11, 4, 255), (11, 5, 255), (10, 4, 240), (12, 3, 255), (11, 3, 235), (12, 4, 235),
+                      (9, 5, 235), (10, 6, 235), (12, 2, 200), (13, 2, 170), (13, 3, 200), (12, 1, 150)):
+        tint.putpixel((x, y), (v, v, v, 255))
+    tube.save(os.path.join(tex_dir, "flare.png"))
+    tint.save(os.path.join(tex_dir, "flare_tint.png"))
+
+
 def main():
     tex_dir = os.path.join(ROOT, "textures", "item")
     mdl_dir = os.path.join(ROOT, "models", "item")
@@ -110,6 +131,11 @@ def main():
     make_texture(os.path.join(tex_dir, "flashlight_on.png"), {**base, "lens": (255, 247, 210), "metal": (172, 178, 186)}, 1)
     make_texture(os.path.join(tex_dir, "battery.png"),
                  {**base, "casing": (38, 120, 70), "lens": (70, 100, 112), "band": (225, 175, 35), "button": (200, 40, 40)}, 2)
+
+    make_flare_textures(tex_dir)
+    write(os.path.join(mdl_dir, "flare.json"),
+          {"parent": "minecraft:item/generated",
+           "textures": {"layer0": f"{MODID}:item/flare", "layer1": f"{MODID}:item/flare_tint"}})
 
     write(os.path.join(mdl_dir, "upright_display.json"), {"display": DISPLAY, "gui_light": "side"})
     write(os.path.join(mdl_dir, "flashlight_base.json"),

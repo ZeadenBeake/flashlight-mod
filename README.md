@@ -21,11 +21,25 @@ light blocks are involved, so it's a real directional cone that follows your han
 - Energy bar on the item, tooltip with charge and battery info.
 - Creative players don't consume power.
 
+### Flares
+
+Disposable throwable lights, and a Veil point light that follows each one.
+
+- **Throw** with right-click (dispensers can fire them too). They bounce, roll and fall off edges rather than sticking,
+  can't be picked back up, and deal **1 point of damage** to the first entity they hit.
+- **Craft** gunpowder + paper (+ optionally one dye) for **8** flares. An undyed flare is a warm white; any vanilla dye
+  tints both the item and the light (black gives a blacklight violet).
+- **Lifetime: exactly one minute.** Full brightness for 45 s, dimming to half over the next 12 s, then a 3 s sputter
+  as it dies. If flashing lights bother you, set `sputter = false` in the client config for a smooth, flicker-free fade
+  (half brightness, then a one second fade to nothing) instead.
+- Like the flashlight beam, flare light is visual only: it doesn't change the block light level or mob spawning.
+
 ### Recipes
 
 | Item | Pattern |
 |------|---------|
 | Flashlight | glass pane / iron, redstone, iron / iron (`" G "`, `"IRI"`, `" I "`) |
+| Flares | gunpowder + paper (+ a dye): 8 flares (see the note on the vanilla firework rocket recipe) |
 | Disposable Flashlight Battery | copper ingot on top, then two rows of iron, redstone, iron (crafted fully charged) |
 
 ## Requirements
@@ -41,7 +55,7 @@ If you use Iris, see Veil's notes on its light compat.
 - `flashlight-server.toml` (synced to clients): `flashlightCapacity`, `batteryCapacity`, `transferRate`,
   `energyPerTick`.
 - `flashlight-client.toml`: beam `range`, `coneAngle`, `edgeSoftness`, `brightness`, `blockShadows` (Veil's cheap
-  block-based occlusion), `beamVisibility` (in-air volumetric haze; 0 = off).
+  block-based occlusion), `beamVisibility` (in-air volumetric haze; 0 = off); flare `radius`, `brightness`, `sputter` and `maxLights`.
 
 ## Building
 
