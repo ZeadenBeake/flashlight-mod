@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " G ",
+    "IRI",
+    " I "
+  ],
+  "key": {
+    "G": {"item": "minecraft:glass_pane"},
+    "I": {"item": "minecraft:iron_ingot"},
+    "R": {"item": "minecraft:redstone"}
+  },
+  "result": {"id": "flashlight:flashlight", "count": 1}
+}

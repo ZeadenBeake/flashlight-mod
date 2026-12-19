@@ -1,0 +1,11 @@
+{
+  "item.flashlight.flashlight": "Flashlight",
+  "item.flashlight.battery": "Disposable Flashlight Battery",
+  "tooltip.flashlight.disposable": "Not rechargeable. Used up when empty.",
+  "itemGroup.flashlight": "Flashlight",
+  "tooltip.flashlight.energy": "Energy: %s / %s FE",
+  "tooltip.flashlight.battery": "Battery: %s (%s / %s FE)",
+  "tooltip.flashlight.no_battery": "No battery installed",
+  "tooltip.flashlight.usage": "Right-click to toggle. In an inventory, right-click any FE battery onto it to install.",
+  "message.flashlight.no_power": "Out of power"
+}

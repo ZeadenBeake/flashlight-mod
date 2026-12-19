@@ -1,0 +1,7 @@
+{
+  "parent": "flashlight:item/flashlight_base",
+  "textures": {
+    "0": "flashlight:item/flashlight_on",
+    "particle": "flashlight:item/flashlight_on"
+  }
+}

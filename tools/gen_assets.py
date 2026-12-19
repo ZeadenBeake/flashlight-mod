@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""
+Generates the flashlight/battery item models and textures. Original work, released under the project's MIT license.
+
+    python3 tools/gen_assets.py
+
+Models are plain vanilla JSON cuboid models (open them in Blockbench to tweak); textures are 16x16 palette swatches.
+Each material is a 4x4 swatch, and every face maps onto one swatch.
+"""
+import json
+import os
+import random
+
+from PIL import Image
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "main", "resources", "assets", "flashlight")
+MODID = "flashlight"
+
+# swatch name -> (column, row) in the 4x4 grid of 4x4px swatches
+SWATCHES = {"casing": (0, 0), "metal": (1, 0), "rubber": (2, 0), "accent": (3, 0),
+            "lens": (0, 1), "button": (1, 1), "band": (2, 1), "terminal": (3, 1)}
+
+
+def shade(base, rng, spread=7):
+    n = rng.randint(-spread, spread)
+    return tuple(max(0, min(255, c + n)) for c in base) + (255,)
+
+
+def make_texture(path, colors, seed):
+    rng = random.Random(seed)
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for name, (cx, cy) in SWATCHES.items():
+        base = colors[name]
+        for y in range(4):
+            for x in range(4):
+                # light from the top-left: a simple 2-tone bevel so faces don't look flat
+                bevel = 10 if (x == 0 or y == 0) else (-12 if (x == 3 or y == 3) else 0)
+                r, g, b, a = shade(base, rng, 4)
+                img.putpixel((cx * 4 + x, cy * 4 + y),
+                             (max(0, min(255, r + bevel)), max(0, min(255, g + bevel)), max(0, min(255, b + bevel)), a))
+    img.save(path)
+
+
+def uv_of(name):
+    cx, cy = SWATCHES[name]
+    return [cx * 4, cy * 4, cx * 4 + 4, cy * 4 + 4]
+
+
+def cube(frm, to, swatch):
+    uv = uv_of(swatch)
+    return {"from": frm, "to": to,
+            "faces": {f: {"uv": uv, "texture": "#0"} for f in ("north", "east", "south", "west", "up", "down")}}
+
+
+def write(path, data):
+    with open(path, "w") as fh:
+        json.dump(data, fh, indent=2)
+        fh.write("\n")
+
+
+DISPLAY = {
+    # Tilted forward in the hand like a tool. The "tip" (lens / terminal) is +Y in the model.
+    # Vanilla's "handheld" transforms assume a flat sprite whose tip sits on the 45-degree diagonal; our model's tip
+    # is straight up the Y axis, so the Z rotations below are vanilla's minus 45 degrees.
+    "thirdperson_righthand": {"rotation": [0, -90, 10], "translation": [0, 3, 1], "scale": [0.75, 0.75, 0.75]},
+    "thirdperson_lefthand": {"rotation": [0, 90, -10], "translation": [0, 3, 1], "scale": [0.75, 0.75, 0.75]},
+    "firstperson_righthand": {"rotation": [0, -90, -20], "translation": [1.13, 3.2, 1.13], "scale": [0.4, 0.4, 0.4]},
+    "firstperson_lefthand": {"rotation": [0, 90, 20], "translation": [1.13, 3.2, 1.13], "scale": [0.4, 0.4, 0.4]},
+    "gui": {"rotation": [30, 225, 0], "translation": [0, -0.5, 0], "scale": [0.95, 0.95, 0.95]},
+    "ground": {"rotation": [0, 0, 0], "translation": [0, 3, 0], "scale": [0.6, 0.6, 0.6]},
+    "fixed": {"rotation": [0, 0, 0], "translation": [0, -1, 0], "scale": [0.9, 0.9, 0.9]},
+}
+
+# ---- flashlight ----------------------------------------------------------------------------------------------------
+FLASHLIGHT_ELEMENTS = [
+    cube([6.5, 0, 6.5], [9.5, 1, 9.5], "rubber"),            # tail cap
+    cube([6, 1, 6], [10, 9, 10], "casing"),                   # body
+    cube([5.75, 2, 5.75], [10.25, 2.75, 10.25], "rubber"),    # grip rings
+    cube([5.75, 4, 5.75], [10.25, 4.75, 10.25], "rubber"),
+    cube([5.75, 6, 5.75], [10.25, 6.75, 10.25], "rubber"),
+    cube([7.25, 7.2, 5.4], [8.75, 8.6, 6], "button"),         # switch
+    cube([5.5, 9, 5.5], [10.5, 10, 10.5], "metal"),           # neck
+    cube([5, 10, 5], [11, 13, 11], "metal"),                  # head
+    cube([4.75, 13, 4.75], [11.25, 14.25, 5.5], "rubber"),    # bezel (four walls so the lens sits recessed)
+    cube([4.75, 13, 10.5], [11.25, 14.25, 11.25], "rubber"),
+    cube([4.75, 13, 5.5], [5.5, 14.25, 10.5], "rubber"),
+    cube([10.5, 13, 5.5], [11.25, 14.25, 10.5], "rubber"),
+    cube([5.5, 13, 5.5], [10.5, 13.6, 10.5], "lens"),         # lens
+]
+
+# ---- battery -------------------------------------------------------------------------------------------------------
+BATTERY_ELEMENTS = [
+    cube([5, 0, 5], [11, 10, 11], "casing"),
+    cube([4.75, 1, 4.75], [11.25, 2.5, 11.25], "band"),
+    cube([4.75, 7.5, 4.75], [11.25, 9, 11.25], "band"),
+    cube([6.5, 10, 6.5], [9.5, 11.5, 9.5], "terminal"),
+    cube([7, 11.5, 7], [9, 12, 9], "terminal"),
+]
+
+
+def main():
+    tex_dir = os.path.join(ROOT, "textures", "item")
+    mdl_dir = os.path.join(ROOT, "models", "item")
+    os.makedirs(tex_dir, exist_ok=True)
+    os.makedirs(mdl_dir, exist_ok=True)
+
+    base = {"casing": (214, 168, 38), "metal": (150, 156, 166), "rubber": (30, 31, 35), "accent": (200, 160, 40),
+            "button": (200, 40, 40), "band": (225, 170, 30), "terminal": (190, 192, 198)}
+    make_texture(os.path.join(tex_dir, "flashlight_off.png"), {**base, "lens": (70, 100, 112)}, 1)
+    make_texture(os.path.join(tex_dir, "flashlight_on.png"), {**base, "lens": (255, 247, 210), "metal": (172, 178, 186)}, 1)
+    make_texture(os.path.join(tex_dir, "battery.png"),
+                 {**base, "casing": (38, 120, 70), "lens": (70, 100, 112), "band": (225, 175, 35), "button": (200, 40, 40)}, 2)
+
+    write(os.path.join(mdl_dir, "upright_display.json"), {"display": DISPLAY, "gui_light": "side"})
+    write(os.path.join(mdl_dir, "flashlight_base.json"),
+          {"parent": f"{MODID}:item/upright_display", "elements": FLASHLIGHT_ELEMENTS})
+    write(os.path.join(mdl_dir, "flashlight_on.json"),
+          {"parent": f"{MODID}:item/flashlight_base",
+           "textures": {"0": f"{MODID}:item/flashlight_on", "particle": f"{MODID}:item/flashlight_on"}})
+    write(os.path.join(mdl_dir, "flashlight.json"),
+          {"parent": f"{MODID}:item/flashlight_base",
+           "textures": {"0": f"{MODID}:item/flashlight_off", "particle": f"{MODID}:item/flashlight_off"},
+           "overrides": [{"predicate": {f"{MODID}:active": 1}, "model": f"{MODID}:item/flashlight_on"}]})
+    write(os.path.join(mdl_dir, "battery.json"),
+          {"parent": f"{MODID}:item/upright_display", "elements": BATTERY_ELEMENTS,
+           "textures": {"0": f"{MODID}:item/battery", "particle": f"{MODID}:item/battery"}})
+
+
+if __name__ == "__main__":
+    main()

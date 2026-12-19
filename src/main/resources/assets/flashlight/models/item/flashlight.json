@@ -1,0 +1,15 @@
+{
+  "parent": "flashlight:item/flashlight_base",
+  "textures": {
+    "0": "flashlight:item/flashlight_off",
+    "particle": "flashlight:item/flashlight_off"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "flashlight:active": 1
+      },
+      "model": "flashlight:item/flashlight_on"
+    }
+  ]
+}
