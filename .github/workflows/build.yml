@@ -34,19 +34,37 @@ jobs:
           path: build/libs/*.jar
           if-no-files-found: error
 
-  # Pushing a tag like v1.0.0 publishes a GitHub release with the jar attached.
+  # Publishes the jar as a GitHub release:
+  #  * every push to main (or "Run workflow" on main) refreshes a rolling pre-release called "Latest build";
+  #  * pushing a tag like v1.0.0 publishes a normal, permanent release for that tag.
+  # Pull requests only build; they never publish.
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
     needs: build
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    concurrency:
+      group: release-${{ github.ref }}
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/download-artifact@v4
         with:
           name: flashlight-jar
           path: dist
-      - name: Create release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/*.jar --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes
+
+      - name: Publish tagged release
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: >
+          gh release create "$GITHUB_REF_NAME" dist/*.jar
+          --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes
+
+      - name: Refresh rolling "Latest build" pre-release
+        if: github.ref == 'refs/heads/main'
+        run: |
+          gh release delete latest --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes || true
+          gh release create latest dist/*.jar --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --prerelease --title "Latest build" \
+            --notes "Automatic build of the latest commit on main (${GITHUB_SHA::7}). For a stable, versioned release see the other releases."

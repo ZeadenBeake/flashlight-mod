@@ -66,8 +66,9 @@ If you use Iris, see Veil's notes on its light compat.
 ```
 
 Java 21 is required. CI (`.github/workflows/build.yml`) builds every push and pull request and uploads the jar as a
-workflow artifact; you can also trigger it from the Actions tab. Pushing a tag such as `v1.0.0` publishes a GitHub
-release with the jar attached. Bump `mod_version` in `gradle.properties` to match the tag first, since it names the jar. Veil and its libraries come from the BlameJared Maven (configured in `build.gradle`).
+workflow artifact. Every push to `main` (or the "Run workflow" button on `main`) also refreshes a rolling **Latest
+build** pre-release with the jar attached. Pushing a tag such as `v1.0.0` publishes a permanent versioned release;
+bump `mod_version` in `gradle.properties` to match first, since it names the jar.
 
 ## Design notes
 
