@@ -2,6 +2,8 @@ package dev.flashlight.entity;
 
 import dev.flashlight.ModEntities;
 import dev.flashlight.ModItems;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -88,8 +90,65 @@ public class FlarrowEntity extends AbstractArrow implements FlareBurn {
 
     @Override
     public Vec3 getLightOffset(float partialTick) {
-        // Sit a little behind the tip so the light isn't buried in the block it's stuck in.
+        Vec3 pos = getPosition(partialTick);
+        if (!isStuckInEntity()) {
+            // Embedded in a block? Then push the light out through the face the arrow went into. Backing off along the
+            // arrow doesn't work: at a shallow angle that barely leaves the wall.
+            Vec3 out = outOfBlock(pos);
+            if (out != null) {
+                return out;
+            }
+        }
+        // In flight, or stuck in an entity: sit a little behind the tip.
         return getViewVector(partialTick).scale(-0.35);
+    }
+
+    /** Offset that moves {@code pos} to just outside the solid block it's embedded in, or null if it isn't in one. */
+    @Nullable
+    private Vec3 outOfBlock(Vec3 pos) {
+        var level = this.level();
+        Vec3 view = getViewVector(1f);
+        // The tip sits on or just inside a face, so the block it's "in" may be on either side of that face.
+        // Also look slightly around it: an arrow skimming the surface at a shallow angle can sit right on the face.
+        java.util.List<BlockPos> cells = new java.util.ArrayList<>();
+        cells.add(BlockPos.containing(pos));
+        cells.add(BlockPos.containing(pos.add(view.scale(0.15))));
+        for (int i = 0; i < 8; i++) {
+            cells.add(BlockPos.containing(pos.x + ((i & 1) == 0 ? -0.2 : 0.2), pos.y + ((i & 2) == 0 ? -0.2 : 0.2), pos.z + ((i & 4) == 0 ? -0.2 : 0.2)));
+        }
+        for (BlockPos cell : cells) {
+            if (level.getBlockState(cell).getCollisionShape(level, cell).isEmpty()) {
+                continue;
+            }
+            Direction bestDir = null;
+            double bestDist = Double.MAX_VALUE, bestFace = 0;
+            for (Direction dir : Direction.values()) {
+                BlockPos neighbour = cell.relative(dir);
+                if (!level.getBlockState(neighbour).getCollisionShape(level, neighbour).isEmpty()) {
+                    continue;
+                }
+                int c = dir.getAxis().choose(cell.getX(), cell.getY(), cell.getZ());
+                double face = dir.getAxisDirection() == Direction.AxisDirection.POSITIVE ? c + 1 : c;
+                double d = Math.abs(dir.getAxis().choose(pos.x, pos.y, pos.z) - face);
+                if (d < bestDist) {
+                    bestDist = d;
+                    bestDir = dir;
+                    bestFace = face;
+                }
+            }
+            if (bestDir != null) {
+                // Put the light 0.4 blocks out from that face, measured along its normal.
+                double move = bestFace + bestDir.getAxisDirection().getStep() * 0.4
+                        - bestDir.getAxis().choose(pos.x, pos.y, pos.z);
+                // `move` is already signed along the axis, so use the axis itself, not the direction's step.
+                return switch (bestDir.getAxis()) {
+                    case X -> new Vec3(move, 0, 0);
+                    case Y -> new Vec3(0, move, 0);
+                    case Z -> new Vec3(0, 0, move);
+                };
+            }
+        }
+        return null;
     }
 
     @Override
