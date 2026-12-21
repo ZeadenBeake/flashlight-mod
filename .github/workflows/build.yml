@@ -50,6 +50,8 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
+      - uses: actions/checkout@v4   # for CHANGELOG.md (the release notes)
+
       - uses: actions/download-artifact@v4
         with:
           name: flashlight-jar
